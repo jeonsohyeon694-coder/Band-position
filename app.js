@@ -167,7 +167,7 @@ function handleSubmit() {
     return;
   }
   if (!userState.q2) {
-    showToast('밸런스 게임 2단계(음악 취향)를 선택해주세요!', '🌊');
+    showToast('밸런스 게임 2단계(좋아하는 시간대)를 선택해주세요!', '☀️');
     highlightUnanswered('card-q2');
     return;
   }
@@ -610,7 +610,7 @@ function calculateAndRenderResult() {
 
   if (traitBand) traitBand.innerText = bandInfo.bandName;
   if (traitQ1) traitQ1.innerText = userState.q1 === 'A' ? '에너지 분출형 (코인노래방)' : '내면 사색형 (혼자만의 공간)';
-  if (traitQ2) traitQ2.innerText = userState.q2 === 'A' ? '청량 & 시원한 음악' : '편안 & 감성적인 음악';
+  if (traitQ2) traitQ2.innerText = userState.q2 === 'A' ? '활기찬 아침 (에너제틱)' : '차분한 밤 (감성 나이트)';
   if (traitQ3) traitQ3.innerText = userState.q3 === 'A' ? '강렬한 록 사운드' : '깊고 잔잔한 사운드';
   if (traitQ4) traitQ4.innerText = userState.q4 === 'A' ? '분위기 메이커 (스타성)' : '세심한 정리왕 (서포터)';
 }
