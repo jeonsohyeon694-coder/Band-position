@@ -162,22 +162,22 @@ function handleSubmit() {
     return;
   }
   if (!userState.q1) {
-    showToast('밸런스 1단계(스트레스 해소법)를 선택해주세요!', '🎤');
+    showToast('밸런스 게임 1단계(스트레스 해소법)를 선택해주세요!', '🎤');
     highlightUnanswered('card-q1');
     return;
   }
   if (!userState.q2) {
-    showToast('밸런스 2단계(음악 취향)를 선택해주세요!', '🌊');
+    showToast('밸런스 게임 2단계(음악 취향)를 선택해주세요!', '🌊');
     highlightUnanswered('card-q2');
     return;
   }
   if (!userState.q3) {
-    showToast('밸런스 3단계(악기 사운드)를 선택해주세요!', '⚡');
+    showToast('밸런스 게임 3단계(악기 사운드)를 선택해주세요!', '⚡');
     highlightUnanswered('card-q3');
     return;
   }
   if (!userState.q4) {
-    showToast('밸런스 4단계(사람들과 있을 때 모습)를 선택해주세요!', '👑');
+    showToast('밸런스 게임 4단계(사람들과 있을 때 모습)를 선택해주세요!', '👑');
     highlightUnanswered('card-q4');
     return;
   }
@@ -510,7 +510,7 @@ function runLoadingAndCalculate() {
   // 로딩 텍스트 인터랙션
   const statusText = document.getElementById('loading-status-text');
   const messages = [
-    "악기 튜닝 중... 🎸",
+    "악기 조율 중... 🎸",
     "음악 DNA 믹싱 중... 🎧",
     "환상의 밴드 케미 분석 중... 🥁",
     "결과 티켓 발행 중... ✨"
@@ -616,7 +616,7 @@ function calculateAndRenderResult() {
 }
 
 /* ------------------------------------------------------------
-   12. 다시하기 및 공유하기 기능
+   12. 다시하기 및 공유하기 기능 (웹서비스 링크 포함)
    ------------------------------------------------------------ */
 function resetAndRestart() {
   playBeep(440);
@@ -639,24 +639,45 @@ function resetAndRestart() {
   goToHomeScreen();
 }
 
+// 결과 텍스트 및 웹서비스 링크 공유하기
 function copyResultShare() {
   playBeep(600);
   const combo = `${userState.q1}${userState.q2}${userState.q3}${userState.q4}`;
   const position = getRecommendedPosition(combo);
-  const bandInfo = bandKeywords[userState.band];
+  const bandInfo = bandKeywords[userState.band] || bandKeywords['청량청춘'];
   const fullPhrase = `${bandInfo.startEmoji}${bandInfo.prefix} ${position}${bandInfo.endEmoji}`;
   const quote = reasonMatrix[userState.band][position].quote;
 
-  const shareText = `[내가 밴드 멤버가 된다면?]\n\n나의 추천 밴드 포지션은?\n👉 ${fullPhrase}\n\n"${quote}"\n\n너도 어울리는 밴드 포지션을 찾아봐! 🎸🥁🎤`;
+  // 현재 웹서비스 링크 주소 (해시 파라미터 제외 깔끔한 주소)
+  const currentUrl = window.location.href.split('#')[0];
 
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(shareText).then(() => {
-      showToast('결과가 클립보드에 복사되었어요! 🎉', '📋');
-    }).catch(() => {
-      fallbackCopyText(shareText);
+  const shareText = `[내가 밴드 멤버가 된다면? 🎸]\n\n나의 추천 밴드 포지션은?\n👉 ${fullPhrase}\n\n"${quote}"\n\n👇 나랑 어울리는 밴드 포지션 테스트하러 가기!\n🔗 ${currentUrl}`;
+
+  // 모바일 Web Share API 지원 시 바로 공유창 호출 (카카오톡, 메시지 등)
+  if (navigator.share && window.location.protocol.startsWith('http')) {
+    navigator.share({
+      title: '내가 밴드 멤버가 된다면? 밴드부 포지션 추천 테스트',
+      text: shareText,
+      url: currentUrl
+    }).catch(err => {
+      // 취소 또는 실패 시 클립보드 복사 실행
+      copyToClipboard(shareText);
     });
   } else {
-    fallbackCopyText(shareText);
+    // 일반 클립보드 복사
+    copyToClipboard(shareText);
+  }
+}
+
+function copyToClipboard(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('결과와 웹서비스 링크가 복사되었어요! 🎉', '📋');
+    }).catch(() => {
+      fallbackCopyText(text);
+    });
+  } else {
+    fallbackCopyText(text);
   }
 }
 
@@ -671,7 +692,7 @@ function fallbackCopyText(text) {
   textArea.select();
   try {
     document.execCommand('copy');
-    showToast('결과가 클립보드에 복사되었어요! 🎉', '📋');
+    showToast('결과와 웹서비스 링크가 복사되었어요! 🎉', '📋');
   } catch (err) {
     showToast('클립보드 복사에 실패했습니다.', '⚠️');
   }
